@@ -12,6 +12,43 @@ struct Cliente{
 
 //=============================================================
 
+fn converter_to_centavos(valor_string: &str) -> Option<i64>
+{
+    let mut valor_saque: i64;
+    let mut return_box: Option<i64> = None;
+    let valor_string = valor_string.trim();
+
+    match valor_string.split_once(','){
+        Some((inteiros, centavos)) => {
+            if centavos.len() == 1{
+
+                let entrada: String = valor_string.trim().chars().filter(|c| *c != ',').collect();
+                valor_saque = entrada.trim().parse().ok()?;
+                valor_saque = valor_saque * 10;
+                return_box = Some(valor_saque);
+
+            }else if centavos.len() == 2{
+
+                let entrada: String = valor_string.trim().chars().filter(|c| *c != ',').collect();
+                valor_saque = entrada.trim().parse().ok()?;
+                return_box = Some(valor_saque);
+
+            }else {
+                //entrada invalida
+                return None;
+            }
+        }None => {
+            valor_saque = valor_string.trim().parse().ok()?;
+            valor_saque = valor_saque * 100;
+            return_box = Some(valor_saque);
+        }
+    }
+
+    return_box
+}
+
+//=============================================================
+
 fn criar_conta(contas: &mut Vec<Cliente>){
     let mut nome_completo = String::new();
     let mut cpf_entrada = String::new();
@@ -56,7 +93,6 @@ fn find_conta_cpf(cpf: &str, contas: &Vec<Cliente>) -> Option<usize>{
 
 fn sacar_valor(conta: &mut Cliente){
 
-    let mut valor_saque: i64;
     let mut entrada = String::new();
 
     if conta.saldo == 0{
@@ -68,8 +104,14 @@ fn sacar_valor(conta: &mut Cliente){
     print!(": ");
     io::stdout().flush().unwrap();
     io::stdin().read_line(&mut entrada);
-    let entrada: String = entrada.trim().chars().filter(|c| *c != ',').collect();
-    valor_saque = entrada.trim().parse().expect("Informe um valor valido");
+
+    let valor_saque:i64 = match converter_to_centavos(&entrada){
+        Some(n) => n,
+        None => {
+            println!("valor inválido");
+            0
+        }
+    };
 
     if conta.saldo - valor_saque >= 0{
         conta.saldo -= valor_saque;
@@ -85,15 +127,20 @@ fn sacar_valor(conta: &mut Cliente){
 
 fn depositar_valor(conta: &mut Cliente){
 
-    let mut valor_deposito: i64;
     let mut entrada = String::new();
 
     println!("Qual valor deseja depositar?");
     print!(": ");
     io::stdout().flush().unwrap();
     io::stdin().read_line(&mut entrada);
-    let entrada: String = entrada.trim().chars().filter(|c| *c != ',').collect();
-    valor_deposito = entrada.trim().parse().expect("Informe um valor valido");
+
+    let valor_deposito:i64 = match converter_to_centavos(&entrada){
+        Some(n) => n,
+        None => {
+            println!("valor inválido");
+            0
+        }
+    };
 
     conta.saldo += valor_deposito;
     println!("Deposito realizado com sucesso");
