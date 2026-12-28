@@ -8,6 +8,7 @@ struct Cliente{
     nome: String,
     cpf: String,
     saldo: i64,
+    id: i32,
 }
 
 //=============================================================
