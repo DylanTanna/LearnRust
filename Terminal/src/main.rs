@@ -114,7 +114,7 @@ fn sacar_valor(conta: &mut Cliente){
         Some(n) => n,
         None => {
             println!("valor inválido");
-            0
+            return;
         }
     };
 
@@ -143,7 +143,7 @@ fn depositar_valor(conta: &mut Cliente){
         Some(n) => n,
         None => {
             println!("valor inválido");
-            0
+            return;
         }
     };
 
