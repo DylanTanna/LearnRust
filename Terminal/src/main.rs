@@ -8,7 +8,7 @@ struct Cliente{
     nome: String,
     cpf: String,
     saldo: i64,
-    id: i32,
+    id: u64,
 }
 
 //=============================================================
@@ -50,7 +50,7 @@ fn converter_to_centavos(valor_string: &str) -> Option<i64>
 
 //=============================================================
 
-fn criar_conta(contas: &mut Vec<Cliente>){
+fn criar_conta(contas: &mut Vec<Cliente>, num_id: &mut u64){
     let mut nome_completo = String::new();
     let mut cpf_entrada = String::new();
 
@@ -65,11 +65,15 @@ fn criar_conta(contas: &mut Vec<Cliente>){
     io::stdin().read_line(&mut cpf_entrada);
     let cpf_validado: String = cpf_entrada.trim().chars().filter(|c| *c != '.' && *c != '-').collect();
 
+    let id: u64 = *num_id;
+
     let conta_criada = Cliente {
         nome: nome_completo,
         cpf: cpf_validado,
         saldo: 0,
+        id: id,
     };
+    *num_id += 1;
 
     contas.push(conta_criada);
 }
@@ -175,7 +179,7 @@ fn entrar_na_conta(conta: &mut Cliente){
 
     while continuar_logado == 1{
         let mut acao_na_conta = String::new();
-        println!("\nSaldo atual: R${},{:02}", conta.saldo / 100, conta.saldo % 100); //os centavos sao calculados separados por serem i32
+        println!("\n{} - Saldo atual: R${},{:02}", conta.id, conta.saldo / 100, conta.saldo % 100); //os centavos sao calculados separados por serem i32
 
         println!("\nO que deseja realizar - ");
         println!("- Saque");
@@ -211,6 +215,7 @@ fn main() {
 
     let mut flag = 1;
     let mut contas: Vec<Cliente> = Vec::new();
+    let mut contador_id: u64 = 1050;
 
     while flag == 1
     {
@@ -326,7 +331,7 @@ fn main() {
 
         }else if escolha == 2
         {
-            criar_conta(&mut contas);
+            criar_conta(&mut contas, &mut contador_id);
             println!("{:?}", contas);
         } else {
             println!("Entrada não reconhecida, tente novamente");
